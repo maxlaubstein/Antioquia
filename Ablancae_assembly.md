@@ -56,3 +56,9 @@ default-resources:
 ...
 ```
 
+## Dry run:
+```
+cd workflow/
+snakemake --dry-run --profile ../profiles/slurm --configfile ../config/config_test.yaml -s Snakefile
+```
+
