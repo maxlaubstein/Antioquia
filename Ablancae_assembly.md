@@ -59,6 +59,13 @@ default-resources:
 ## Dry run:
 ```
 cd workflow/
-snakemake --dry-run --profile ../profiles/slurm --configfile ../config/config_test.yaml -s Snakefile
+snakemake --dry-run --profile ../profiles/slurm --configfile ../config/config.yaml -s Snakefile
 ```
 
+## Write to scratch
+Because intermediate files are large, I want to write everything to scratch, then just copy back the final assemblies that I need. I do this by symlinking the results in `/n/holylfs06/LABS/edwards_lab/Lab/maxlaubstein/Antioquia/Ablancae_assembly/pacbio_hifi_assembly/workflow/results` to scratch:
+```
+mkdir -p /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results
+ln -s /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results results
+ls -ld results
+```
