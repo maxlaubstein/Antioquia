@@ -160,4 +160,32 @@ cp pacbio_hifi_assembly/workflow/logs/atlBla_18251.hifiasm.out final/
 ls -lh final/
 ```
 
+## Run GenomeScope:
+```
+salloc -p shared -t 1:00:00 --mem=16G -c 4
+mamba activate genomescope
 
+cd /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results/assembly_qc
+meryl histogram atlBla_18251.reads.k31.meryl > atlBla_18251.k31.hist
+genomescope2 -i atlBla_18251.k31.hist -o genomescope_out -k 31 -p 2 -n atlBla_18251
+```
+
+```genomescope_out/atlBla_18251_summary.txt```:
+
+```
+GenomeScope version 2.0
+input file = atlBla_18251.k31.hist
+output directory = genomescope_out
+p = 2
+k = 31
+name prefix = atlBla_18251
+
+property                      min               max
+Homozygous (aa)               99.334%           99.3544%
+Heterozygous (ab)             0.645615%         0.666041%
+Genome Haploid Length         1,210,075,624 bp  1,211,898,986 bp
+Genome Repeat Length          256,467,828 bp    256,854,278 bp
+Genome Unique Length          953,607,796 bp    955,044,708 bp
+Model Fit                     77.2442%          97.973%
+Read Error Rate               0.0707287%        0.0707287%
+```
