@@ -118,7 +118,9 @@ ln -s /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results resul
 ls -ld results
 ```
 
-## Run! run_local.sbatch:
+## Run!:
+
+``` run_local.sbatch```:
 ```
 #!/bin/bash
 #SBATCH --job-name=atlBla_asm
