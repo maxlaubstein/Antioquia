@@ -50,7 +50,55 @@ executor: slurm
 jobs: 100
 
 default-resources:
-  slurm_account: 'edwards_lab' #only change I have to make
+  slurm_account: 'edwards_lab' # I changed this
+
+set-threads:
+  bam2fastq: 1
+  read_qc: 4
+  adapterfilt: 4
+  hifiasm: 20 # and this (20 --> 
+  gfa_to_fasta: 1
+  rename_contig: 1
+  quast: 4
+  busco: 4
+  meryl_count: 4
+  merqury: 4
+  contig_lengths: 1
+  qc_report: 1
+
+set-resources:
+  bam2fastq:
+    nodes: 1
+    tasks: 1
+    cpus_per_task: 1
+    mem_mb: 36000
+    runtime: "72h"
+  combineFastq:
+    nodes: 1
+    tasks: 1
+    cpus_per_task: 1
+    mem_mb: 36000
+    runtime: "72h"
+  read_qc:
+    nodes: 1
+    tasks: 1
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: "12h"
+  adapterfilt:
+    nodes: 1
+    tasks: 1
+    cpus_per_task: 4
+    mem_mb: 36000
+    runtime: "72h"
+  hifiasm:
+    nodes: 1
+    tasks: 1
+    cpus_per_task: 32 # and this (20 --> 32)
+    mem_mb: 150000 # and this (100000 --> 150000)
+    runtime: "2d" # and this (1d --> 2d)
+...
+...
 ...
 ...
 ...
@@ -68,4 +116,49 @@ Because intermediate files are large, I want to write everything to scratch, the
 mkdir -p /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results
 ln -s /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results results
 ls -ld results
+```
+
+## SBATCH Submission Script:
+The HiFiasm pipeline comes with `workflow/run_pipe.sh` which I made some tweaks to look like:
+```
+#!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Activate python and your previously installed snakemake conda environment
+set +u; source ~/.bashrc; conda activate snakemake; set -u
+
+# Set env variable with path to the Cannon snakemake config for auto partition selection
+SMK_PART_CFG="/n/holylfs05/LABS/informatics/Everyone/internal-share/cannon-snakemake-cfg/cannon-snakemake.yml"
+
+# Run pipeline using desired resources set in ../profiles/slurm and sample info in ../config/config.yaml
+snakemake \
+    --use-conda \
+    --rerun-incomplete \
+    --latency-wait 60 \
+    --slurm-partition-config "$SMK_PART_CFG" \
+    --workflow-profile ../profiles/slurm \
+    --configfile ../config/config.yaml \
+    -s Snakefile \
+    "$@"
+```
+
+I use this `run_controller.sbatch` script to submit and run with SBATCH:
+
+```
+cat > run_controller.sbatch << 'EOF'
+#!/bin/bash
+#SBATCH --job-name=asm_controller
+#SBATCH --partition=shared
+#SBATCH --time=3-00:00:00
+#SBATCH --mem=4G
+#SBATCH --cpus-per-task=1
+#SBATCH --output=pipe.%j.out
+#SBATCH --error=pipe.%j.out
+
+cd /n/holylfs06/LABS/edwards_lab/Lab/maxlaubstein/Antioquia/Ablancae_assembly/pacbio_hifi_assembly/workflow
+bash run_pipe.sh
+EOF
 ```
