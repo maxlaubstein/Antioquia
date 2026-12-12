@@ -107,7 +107,7 @@ set-resources:
 ## Dry run:
 ```
 cd workflow/
-snakemake --dry-run --profile ../profiles/slurm --configfile ../config/config.yaml -s Snakefile
+snakemake --dry-run  -p --cores 32 --set-threads hifiasm=32 --configfile ../config/config.yaml -s Snakefile
 ```
 
 ## Write to scratch
@@ -118,52 +118,34 @@ ln -s /n/netscratch/edwards_lab/Lab/maxlaubstein/Ablancae_assembly_results resul
 ls -ld results
 ```
 
-## SBATCH Submission Script:
-The HiFiasm pipeline comes with `workflow/run_pipe.sh` which I made some tweaks to look like:
+## Run! run_local.sbatch:
 ```
 #!/bin/bash
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
-
-# Activate python and your previously installed snakemake conda environment
-set +u; source ~/.bashrc; conda activate snakemake; set -u
-
-# Set env variable with path to the Cannon snakemake config for auto partition selection
-SMK_PART_CFG="/n/holylfs05/LABS/informatics/Everyone/internal-share/cannon-snakemake-cfg/cannon-snakemake.yml"
-
-# Run pipeline using desired resources set in ../profiles/slurm and sample info in ../config/config.yaml
-snakemake \
-    --use-conda \
-    --rerun-incomplete \
-    --latency-wait 60 \
-    --slurm-partition-config "$SMK_PART_CFG" \
-    --workflow-profile ../profiles/slurm \
-    --configfile ../config/config.yaml \
-    -s Snakefile \
-    "$@"
-```
-
-I use this `run_controller.sbatch` script to submit and run with SBATCH:
-
-```
-cat > run_controller.sbatch << 'EOF'
-#!/bin/bash
-#SBATCH --job-name=asm_controller
+#SBATCH --job-name=atlBla_asm
 #SBATCH --partition=shared
 #SBATCH --time=3-00:00:00
-#SBATCH --mem=4G
-#SBATCH --cpus-per-task=1
-#SBATCH --output=pipe.%j.out
-#SBATCH --error=pipe.%j.out
+#SBATCH --mem=160G
+#SBATCH --cpus-per-task=32
+#SBATCH --output=pipe_local.%j.out
+#SBATCH --error=pipe_local.%j.out
 
+set +u; source ~/.bashrc; conda activate snakemake; set -u
 cd /n/holylfs06/LABS/edwards_lab/Lab/maxlaubstein/Antioquia/Ablancae_assembly/pacbio_hifi_assembly/workflow
-bash run_pipe.sh
-EOF
+
+snakemake \
+  --use-conda \
+  --rerun-incomplete \
+  --latency-wait 60 \
+  --cores 32 \
+  --resources mem_mb=155000 \
+  --set-threads hifiasm=32 \
+  --configfile ../config/config.yaml \
+  -s Snakefile
 ```
 
-# Run it!
 ```
-sbatch run_controller.sbatch
+sbatch run_local.sbatch
 ```
+
+
+
