@@ -149,5 +149,15 @@ snakemake \
 sbatch run_local.sbatch
 ```
 
+## Copy the final results from Scratch:
+```
+cd /n/holylfs06/LABS/edwards_lab/Lab/maxlaubstein/Antioquia/Ablancae_assembly
+mkdir -p final
+cp pacbio_hifi_assembly/workflow/results/assembly/*.fa final/
+cp pacbio_hifi_assembly/workflow/results/atlBla_18251.qc_report.html final/
+cp -r pacbio_hifi_assembly/workflow/results/assembly_qc pacbio_hifi_assembly/workflow/results/read_qc pacbio_hifi_assembly/workflow/results/versions final/
+cp pacbio_hifi_assembly/workflow/logs/atlBla_18251.hifiasm.out final/
+ls -lh final/
+```
 
 
