@@ -162,3 +162,8 @@ cd /n/holylfs06/LABS/edwards_lab/Lab/maxlaubstein/Antioquia/Ablancae_assembly/pa
 bash run_pipe.sh
 EOF
 ```
+
+# Run it!
+```
+sbatch run_controller.sbatch
+```
